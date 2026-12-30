@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/miaulavras/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Miaulavras</title>
+  <meta name="description" content="Ache as palavras, se os gatos deixarem.">
+  <meta name="theme-color" content="#2A1258">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Miaulavras">
+  <meta property="og:description" content="Ache as palavras, se os gatos deixarem.">
+  <meta property="og:image" content="https://anderssaints.github.io/miaulavras/link.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Miaulavras">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body { margin: 0; background: #2A1258; overscroll-behavior: none }
+    #open { position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 5vh;
+      background: linear-gradient(#3A2A86, #8A4C9C 48%, #F08A72); transition: opacity .45s .2s }
+    /* The picture goes before the background, or the game would show through it. */
+    #open * { transition: opacity .2s }
+    #open.gone, #open.gone * { opacity: 0 }
+    #open img { width: min(84vw, 56vh); animation: rise 5s ease-in-out infinite }
+    #open i { width: 160px; height: 6px; border-radius: 3px; overflow: hidden; background: #2A125866 }
+    #open b { display: block; width: 100%; height: 100%; border-radius: 3px; transform: translateX(-100%); transition: transform 14s cubic-bezier(.1, .5, .3, 1);
+      background: linear-gradient(90deg, #FFF3, #FFF9, #FFF3) 0/80px 6px repeat-x #FFC56B; animation: wait 1.4s linear infinite }
+    @keyframes rise { 50% { transform: translateY(-1.2vh) } }
+    @keyframes wait { to { background-position: 80px 0 } }
+    @media (prefers-reduced-motion) { #open * { animation: none } }
+  </style>
+</head>
+<body>
+  <div id="open"><img src="open.webp" alt="Miaulavras" width="900" height="740" style="height:auto"><i><b></b></i></div>
+  <script>
+    // The bar shows how much has come (about 3.3 MB up to the first level, packed) and creeps on towards the next big file, so it never looks stuck.
+    const bar = document.querySelector('#open b'), seen = new Set();
+    let come = 0;
+    new PerformanceObserver((list) => {
+      for (const file of list.getEntries()) if (!seen.has(file.name)) { seen.add(file.name); come += file.encodedBodySize; }
+      bar.style.transform = `translateX(${Math.min((come + 1.1e6) / 3.3e6, .97) * 100 - 100}%)`;
+    }).observe({type: 'resource', buffered: true});
+    addEventListener('flutter-first-frame', () => {
+      const open = document.getElementById('open');
+      open.className = 'gone';
+      open.style.pointerEvents = 'none';
+      setTimeout(() => open.remove(), 700);
+      // The sound engine is a big download, so the first page goes before it.
+      document.body.append(Object.assign(document.createElement('script'), {src: 'assets/packages/flutter_soloud/web/init_soloud.js'}));
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
